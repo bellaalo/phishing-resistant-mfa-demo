@@ -19,7 +19,8 @@ jobs:
       - run: npm run build
 
   e2e:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04. @playwright/test 1.57 has no Chromium host support for that image.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
