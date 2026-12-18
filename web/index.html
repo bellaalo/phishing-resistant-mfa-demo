@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Passkey Reference</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <p class="banner" data-testid="banner">
+      Reference demo. This is not a production identity provider. Accounts exist only on this instance.
+    </p>
+    <div class="frame">
+      <aside class="spine" aria-hidden="true">
+        <span>RP-63B</span>
+        <span>WebAuthn Level 3 · FIDO2</span>
+      </aside>
+      <main class="sheet">
+        <header class="mast">
+          <p class="kicker">Local relying party</p>
+          <h1>Passkey Reference</h1>
+          <p class="deck">
+            Phishing-resistant sign-in with a FIDO2 passkey. The private key stays in your authenticator.
+            This server keeps the public key, a single-use challenge, and a short session.
+          </p>
+        </header>
+
+        <p id="support-warning" class="warning" hidden></p>
+        <p id="global-error" class="warning" data-testid="global-error" hidden></p>
+
+        <section id="view-home">
+          <dl class="policy" id="policy" data-testid="policy"></dl>
+          <div class="actions">
+            <button type="button" class="primary" id="show-register" data-testid="create-account">Create an account</button>
+            <button type="button" class="ghost" id="sign-in" data-testid="sign-in">Sign in with a passkey</button>
+          </div>
+          <div class="split">
+            <section>
+              <h2>Why a look-alike site cannot use the passkey</h2>
+              <ol class="points">
+                <li>The browser sets the origin from the address it actually loaded, and the authenticator hashes the RP ID into the signed data.</li>
+                <li>User verification is required. The authenticator must set the UV flag, usually with a PIN or biometric, before it signs.</li>
+                <li>The challenge is random and single-use, so a captured assertion cannot be replayed.</li>
+              </ol>
+              <p class="fine">
+                That is verifier name binding, the WebAuthn form of phishing resistance in
+                <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">NIST SP 800-63B-4</a> §3.2.5.
+                It is not channel binding. A certificate issued for this exact domain is outside what WebAuthn stops.
+              </p>
+            </section>
+            <section class="side">
+              <h2>Other ways in</h2>
+              <button type="button" class="text" id="show-username" data-testid="show-username-signin">Sign in with a username first</button>
+              <form id="username-form" hidden>
+                <label for="login-username">Username</label>
+                <input id="login-username" name="username" autocomplete="username" data-testid="login-username" />
+                <button type="submit" class="ghost" data-testid="login-username-submit">Continue with a passkey</button>
+                <p class="fine">Same shape as Amazon Cognito passkeys: the username is collected before <code>navigator.credentials.get</code>.</p>
+              </form>
+              <button type="button" class="text" id="show-recover" data-testid="recover-link">Use a recovery code</button>
+              <p class="fine" id="instance-counts" data-testid="instance-counts"></p>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-register" hidden>
+          <h2>Create an account</h2>
+          <p>Pick a username, then create a passkey. There is no password on this path.</p>
+          <form id="register-form">
+            <label for="reg-username">Username</label>
+            <input id="reg-username" name="username" required minlength="3" maxlength="32" autocomplete="username" data-testid="username" />
+            <label for="reg-display">Display name</label>
+            <input id="reg-display" name="displayName" required maxlength="64" autocomplete="name" data-testid="display-name" />
+            <div class="actions">
+              <button type="submit" class="primary" data-testid="submit-register">Create a passkey</button>
+              <button type="button" class="text" data-back>Back</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="view-ceremony" hidden>
+          <h2 id="ceremony-title">Passkey ceremony</h2>
+          <ol id="ceremony-steps" class="steps" data-testid="ceremony"></ol>
+          <p id="ceremony-error" class="warning" data-testid="ceremony-error" hidden></p>
+          <button type="button" class="text" id="ceremony-back" data-testid="ceremony-back">Back</button>
+        </section>
+
+        <section id="view-codes" hidden>
+          <h2 id="codes-title" data-testid="codes-title">Save your recovery codes</h2>
+          <p id="codes-lead"></p>
+          <ul id="code-list" class="codes" data-testid="recovery-codes"></ul>
+          <label class="check" for="codes-ack">
+            <input type="checkbox" id="codes-ack" data-testid="codes-ack" />
+            I have stored these codes offline. They will not be shown again.
+          </label>
+          <div class="actions">
+            <button type="button" class="primary" id="codes-continue" data-testid="codes-continue" disabled>Continue</button>
+          </div>
+        </section>
+
+        <section id="view-recover" hidden>
+          <h2>Recover access</h2>
+          <p>
+            A recovery code does not sign you in. It opens a ten-minute grant whose only use is to register a replacement passkey.
+            One saved-code method is not AAL2 recovery under SP 800-63B-4 §4.2.3.2. This instance has no second recovery method and no identity proofing.
+          </p>
+          <form id="recover-form">
+            <label for="recover-username">Username</label>
+            <input id="recover-username" required autocomplete="username" data-testid="recover-username" />
+            <label for="recover-code">Recovery code</label>
+            <input id="recover-code" required autocapitalize="none" spellcheck="false" autocomplete="off" data-testid="recover-code" />
+            <div class="actions">
+              <button type="submit" class="primary" data-testid="recover-submit">Check code</button>
+              <button type="button" class="text" data-back>Back</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="view-dashboard" hidden data-testid="dashboard">
+          <div class="account-line">
+            <div>
+              <p class="kicker" id="dash-username"></p>
+              <h2 id="dash-name"></h2>
+            </div>
+            <button type="button" class="ghost" id="sign-out" data-testid="sign-out">Sign out</button>
+          </div>
+          <aside class="assurance" id="assurance" data-testid="assurance"></aside>
+          <div id="notes" class="notes"></div>
+          <div class="split">
+            <section>
+              <div class="section-head">
+                <h2>Passkeys</h2>
+                <button type="button" class="ghost" id="add-passkey" data-testid="add-passkey">Add a passkey</button>
+              </div>
+              <div id="authenticators"></div>
+            </section>
+            <section>
+              <h2>Recovery codes</h2>
+              <p id="codes-remaining"></p>
+              <p class="fine">Replacing codes requires a fresh passkey confirmation. Old printed codes stop working.</p>
+              <button type="button" class="ghost" id="replace-codes" data-testid="replace-codes">Replace recovery codes</button>
+              <h2>Recent events</h2>
+              <ol id="audit" class="audit" data-testid="audit"></ol>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+    <noscript>This reference needs JavaScript to talk to the WebAuthn API in your browser.</noscript>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

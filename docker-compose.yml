@@ -1,0 +1,28 @@
+services:
+  passkey-reference:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      ORIGIN: http://localhost:3000
+      RP_ID: localhost
+      RP_NAME: Passkey Reference
+      PORT: "3000"
+      DATA_PATH: /data/store.json
+    volumes:
+      - passkey-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/healthz').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  passkey-data:
