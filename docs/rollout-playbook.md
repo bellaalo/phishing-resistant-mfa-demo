@@ -87,20 +87,9 @@ When a passkey might be cloned, the signature counter moving backwards is a hint
 
 ## Fallback
 
-```mermaid
-flowchart TD
-  startNode[User cannot sign in]
-  startNode --> still{Another registered passkey or PIV?}
-  still -->|Yes| useOther[Sign in with the other authenticator and bind a replacement]
-  still -->|No| who{In-scope workforce?}
-  who -->|No, public user| publicPath[Use the published public recovery method. Passkey stays optional.]
-  who -->|Yes| desk[Help desk, script below]
-  desk --> proof{Identity proofed out of band?}
-  proof -->|No| stopNode[Stop. Do not issue a code.]
-  proof -->|Yes| grant[Time-boxed single-use bootstrap: TAP, in-person code, or supervised enrollment]
-  grant --> bind[User registers a new passkey before the grant expires]
-  bind --> revoke[Revoke the lost authenticator and notify on a second channel]
-```
+![Workforce fallback when a passkey cannot be used](diagrams/fallback.png)
+
+Editable source: [diagrams/fallback.drawio](diagrams/fallback.drawio)
 
 What is not a fallback for in-scope workforce routine access:
 
