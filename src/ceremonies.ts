@@ -135,7 +135,7 @@ export async function beginAuthentication(
 
   // Unknown usernames still receive a ceremony-shaped response so the client cannot tell
   // "no such account" from "no credential on this authenticator" by the options alone.
-  // A lockout message does reveal that the account exists; that tradeoff is noted in the docs.
+  // A lockout message does reveal that the account exists; that tradeoff is noted in docs/standards.md.
   const allowCredentials = user
     ? user.credentials.filter((credential) => !credential.cloneSuspected).map(descriptor)
     : [{ id: isoBase64URL.fromBuffer(randomBytes(16)), transports: ["internal"] }];
@@ -452,11 +452,7 @@ export function beginRecovery(
     codeId: match.id,
   };
   deps.store.saveGrant(grant);
-  // Hold the replacement plaintext on the grant by stashing it in an event? No — don't put secrets in the audit log.
-  // The replacement record is the last recovery code. We cannot recover its plaintext later.
-  // Show the plaintext only after the new passkey is registered, by generating it then... 
-  // replaceOneRecoveryCode already stored the hash. I need to return the plaintext to the caller
-  // without logging it. Attach it out of band.
+  // Keep the replacement plaintext in process memory only. It is never written to the store or the audit log.
   grantPlaintext.set(grant.id, replaced.plaintext);
   deps.store.addEvent({
     userId: user.id,
