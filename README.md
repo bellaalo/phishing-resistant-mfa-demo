@@ -16,21 +16,9 @@ The standards notes were checked in December 2026 against [WebAuthn Level 3](htt
 
 A phisher at a different domain cannot exercise the passkey. The browser puts the real origin in `clientDataJSON`, the authenticator hashes the RP ID into the signed authenticator data, and the server checks both, plus a single-use challenge and the UV flag. NIST calls this verifier name binding (SP 800-63B-4 §3.2.5). It is not channel binding. A certificate wrongly issued for this exact domain is outside what WebAuthn stops.
 
-```mermaid
-sequenceDiagram
-  actor User
-  participant Browser
-  participant RP as Passkey Reference
-  participant Auth as Authenticator
-  User->>Browser: Sign in
-  Browser->>RP: POST /api/login/options
-  RP-->>Browser: Challenge, UV required
-  Browser->>Auth: navigator.credentials.get
-  Auth-->>Browser: Signs authenticatorData and the clientData hash
-  Browser->>RP: POST /api/login/verify
-  Note over RP: Origin, RP ID, UV, challenge, counter
-  RP-->>Browser: httpOnly session
-```
+![Passkey sign-in ceremony: user, browser, Passkey Reference, and authenticator](docs/diagrams/passkey-signin.png)
+
+Editable source: [docs/diagrams/passkey-signin.drawio](docs/diagrams/passkey-signin.drawio)
 
 The rest of the diagrams, including Cognito and Entra, are in [docs/sequences.md](docs/sequences.md).
 
@@ -112,7 +100,8 @@ Writes from the browser must send `Origin` equal to `ORIGIN` and the header `X-P
 | [docs/standards.md](docs/standards.md) | WebAuthn, CTAP, SP 800-63B-4, M-22-09, and the gaps |
 | [docs/idp-patterns.md](docs/idp-patterns.md) | Cognito Essentials, Okta authentication policies, Entra authentication strengths |
 | [docs/rollout-playbook.md](docs/rollout-playbook.md) | Phases, comms, help desk, fallback, metrics |
-| [docs/sequences.md](docs/sequences.md) | Mermaid sequences for the ceremonies and the IdPs |
+| [docs/sequences.md](docs/sequences.md) | Ceremony and IdP sequence diagrams, with editable draw.io sources in `docs/diagrams/` |
+| [docs/diagrams/](docs/diagrams/) | Rendered PNGs and the `.drawio` files they were exported from |
 
 ## Tests
 
